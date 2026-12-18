@@ -73,8 +73,6 @@ Response HTTP 200: `{"success":false,"message":"连接测试失败","data":null}
 
 ![POST /api/datasource/4/test → 200 {"success":false,"message":"连接测试失败",...}](https://github.com/chunliunai/picx-images-hosting/raw/master/screenshot-2026-12-15-230434.png)
 
-![Screenshot: attacker TCP listener on 127.0.0.1:9999 receives a connection from the application server (to be added)]
-
 ### data packet (arbitrary file read: fake MySQL server + LOCAL INFILE)
 
 ```http
