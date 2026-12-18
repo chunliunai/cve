@@ -1,1 +1,8 @@
 # cve
+
+| Product | Report |
+|---|---|
+| siam-server | [xxe](siam-server/xxe.md) |
+| StaffDeck | [probe RCE](staffdeck/probe-rce.md) · [probe SSRF + env secret](staffdeck/probe-ssrf-secret.md) |
+| DataAgent | [JDBC URL injection](dataagent/jdbc-url-injection.md) |
+| AI Chatbot Framework | [base_url redirect SSRF](ai-chatbot-framework/ssrf-base-url.md) · [scan bypass (persistent prompt injection)](ai-chatbot-framework/scan-bypass.md) |
