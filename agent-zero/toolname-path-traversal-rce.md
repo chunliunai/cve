@@ -88,7 +88,7 @@ Response (Windows local dev): HTTP 500 `PermissionError` (`write_stream_atomic` 
 ### data packet (send a message so the model emits a `../` tool_name)
 
 ```http
-POST /message_async HTTP/1.1
+POST /api/message_async HTTP/1.1
 Host: 127.0.0.1:5000
 Origin: http://127.0.0.1:5000
 Referer: http://127.0.0.1:5000/
@@ -100,6 +100,8 @@ Content-Type: application/json
 ```
 
 Response HTTP 200: `{"message":"Message received.","context":"<ctxid>"}`
+
+![message data packet — POST /api/message_async (traversal tool_name prompt) → 200 Message received; chat log shows tool result RCE_OK + usr/.env](https://github.com/chunliunai/picx-images-hosting/raw/master/screenshot-2026-12-19-az-f1-p2-message.png)
 
 Model reply (chat log):
 
