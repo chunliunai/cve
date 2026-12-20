@@ -157,5 +157,5 @@ args = args[:html_idx] + [None] * 4 + args[html_idx:]
 
 r = requests.post(BASE + "/gradio_api/call/submit_wrapper", json={"data": args})
 print(r.status_code, r.text)
-# Result: HTTP 200 {"event_id":"..."} and C:\\Users\\Public\\mcp_marker.txt created on the host
+# Result: HTTP 200 {"event_id":"..."} and C:\Users\Public\mcp_marker.txt created on the host
 ```
