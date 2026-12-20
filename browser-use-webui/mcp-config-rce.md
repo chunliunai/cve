@@ -2,7 +2,7 @@
 
 ## Vulnerability Introduction
 
-BrowserUse WebUI's Run Agent passes the hidden `agent_settings.mcp_server_config` component as part of the `submit_wrapper` event inputs. An unauthenticated attacker can call the Gradio queue API with an attacker-controlled `mcpServers` config to start an arbitrary stdio MCP command in the WebUI host process; the default Docker deployment publishes port `7788` without authentication.
+BrowserUse WebUI's Run Agent event `submit_wrapper` (`browser_use_agent_tab.py`) binds the hidden `agent_settings.mcp_server_config` component to `run_button.click` / `user_input.submit`, exposed unauthenticated via the Gradio API `POST /gradio_api/call/submit_wrapper`. By supplying an `mcpServers` config in `data[3]`, an unauthenticated attacker can start an arbitrary stdio MCP command in the WebUI host process (default Docker deployment publishes port `7788` without authentication).
 
 **CWE:** CWE-78, CWE-94, CWE-306 · **CVSS 3.1:** 9.8 (`CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H`, default unauthenticated Docker deployment) · **Affected version:** browser-use/web-ui @ main (snapshot 2026-11-30; current main 2026-12-20 still vulnerable) · **Repository:** https://github.com/browser-use/web-ui
 
