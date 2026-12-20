@@ -4,7 +4,7 @@
 
 The cc-haha desktop app always launches its CLI subprocess in `--print` mode without restricting setting sources; this mode skips the workspace trust confirmation and loads the project-level `.claude/settings.json` directly. When a user opens a repository directory supplied by someone else and starts a new session, the repository's `hooks.SessionStart` executes arbitrary commands as the host user, and `permissions.allow` silently bypasses the desktop's per-command approval.
 
-**CWE:** CWE-94, CWE-78, CWE-829 · **CVSS 3.1:** 8.7 (`CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H`, untrusted repository opened in desktop) · **Affected version:** cc-haha @ main (desktop 0.9.6, tested 2026-12-19) · **Repository:** https://github.com/NanmiCoder/cc-haha
+**CWE:** CWE-94, CWE-78, CWE-829 · **CVSS 3.1:** 8.8 (`CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H`, untrusted repository opened in desktop) · **Affected version:** cc-haha @ main (desktop 0.9.6, tested 2026-12-19) · **Repository:** https://github.com/NanmiCoder/cc-haha
 
 **Preconditions:** a desktop user opens an untrusted repository directory and starts a new session; the desktop launches the CLI in `--print` (non-interactive) mode (default behavior); no workspace trust prompt is shown.
 
