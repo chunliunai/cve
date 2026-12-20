@@ -34,7 +34,7 @@ Rebinding URL: POST http://f21797745357.rebind.test:18081/secret
 Local DNS: 127.0.0.1:53 (WLAN DNS temporarily 127.0.0.1; other domains forwarded)
 Rule: *.rebind.test   A query #1 -> 93.184.216.34 (public)
                       A query #2+ -> 127.0.0.1 (internal)
-Internal target: 127.0.0.1:18081 -> text/plain RAGFLOW_F2_INTERNAL_SECRET_OK
+Internal target: 127.0.0.1:18081 -> text/plain RAGFLOW_INTERNAL_SECRET_OK
 ```
 
 ```text
@@ -46,9 +46,9 @@ Internal target: 127.0.0.1:18081 -> text/plain RAGFLOW_F2_INTERNAL_SECRET_OK
 13:42:37 A f21797745357.rebind.test #2 -> 127.0.0.1 from 127.0.0.1
 
 [B] GetSSRFHTTPClient() POST http://f21797745357.rebind.test:18081/secret
-    status=200 content_type=text/plain body=RAGFLOW_F2_INTERNAL_SECRET_OK
+    status=200 content_type=text/plain body=RAGFLOW_INTERNAL_SECRET_OK
 ```
 
 ![RAGFlow DNS rebinding — direct 127.0.0.1 blocked by AssertURLSafe; DNS #1 93.184.216.34 -> #2 127.0.0.1; GetSSRFHTTPClient POST returned internal secret](https://github.com/chunliunai/picx-images-hosting/raw/master/screenshot-2026-12-20-ragflow-rebind.png)
 
-The reproduction uses the unmodified `internal/common` package (a Go harness calls `GetSSRFHTTPClient()` directly). A direct request to the internal URL is blocked by `AssertURLSafe`; after the rebinding domain's second resolution returns `127.0.0.1`, the shared SSRF client actually connects to the internal service at `127.0.0.1:18081` and retrieves `RAGFLOW_F2_INTERNAL_SECRET_OK`.
+The reproduction uses the unmodified `internal/common` package (a Go harness calls `GetSSRFHTTPClient()` directly). A direct request to the internal URL is blocked by `AssertURLSafe`; after the rebinding domain's second resolution returns `127.0.0.1`, the shared SSRF client actually connects to the internal service at `127.0.0.1:18081` and retrieves `RAGFLOW_INTERNAL_SECRET_OK`.
