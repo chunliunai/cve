@@ -11,3 +11,4 @@
 | cc-haha | [desktop workspace trust boundary missing](cc-haha/workspace-trust-boundary.md) |
 | Trae Agent | [workspace config auto-loading causes MCP stdio host command execution](trae-agent/workspace-config-mcp-rce.md) |
 | BrowserUse WebUI | [hidden MCP config leads to unauthenticated command execution](browser-use-webui/mcp-config-rce.md) · [Deep Research arbitrary file read/write](browser-use-webui/deep-research-file-rw.md) |
+| Octop | [per-agent ACP route bypasses admin restriction leading to host command execution](octop/acp-runner-authz-bypass-rce.md) |
