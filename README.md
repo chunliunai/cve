@@ -9,3 +9,4 @@
 | RAGFlow | [shared strict SSRF client DNS rebinding bypass](ragflow/dns-rebinding-ssrf.md) |
 | Agent Zero | [Socket.IO /ws pre-auth import RCE](agent-zero/ws-rce.md) · [memory dashboard pickle RCE](agent-zero/memory-pickle-rce.md) · [tool_name path traversal RCE](agent-zero/toolname-path-traversal-rce.md) · [image_get symlink bypass (file read + XSS)](agent-zero/image-get-symlink-bypass.md) · [notification center stored XSS](agent-zero/notification-stored-xss.md) · [document_query DNS rebinding SSRF](agent-zero/document-query-dns-rebinding.md) |
 | cc-haha | [desktop workspace trust boundary missing](cc-haha/workspace-trust-boundary.md) |
+| Trae Agent | [workspace config auto-loading causes MCP stdio host command execution](trae-agent/workspace-config-mcp-rce.md) |
