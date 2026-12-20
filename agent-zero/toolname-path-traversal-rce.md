@@ -12,11 +12,11 @@ When processing a model-returned tool call, Agent Zero concatenates the model-su
 
 **Trigger point:** `agent.py:1429-1480` — `process_tools` extracts the tool request's `tool_name` from the model output and calls `self.get_tool(name=tool_name, ...)` at `agent.py:1473-1480` (the native function_calls path `agent.py:1121-1191` `_execute_tool_request` also calls `get_tool`).
 
-![agent.py 1472-1498 — self.get_tool(name=tool_name...) followed by the tool_execute_before hook](https://github.com/chunliunai/picx-images-hosting/raw/master/screenshot-2026-12-19-az-f1-hook-order.png)
+![agent.py 1472-1498 — self.get_tool(name=tool_name...) followed by the tool_execute_before hook](https://github.com/chunliunai/picx-images-hosting/raw/master/screenshot-2026-12-19-az-hook-order.png)
 
 **Path join:** `agent.py:1576-1609` `get_tool` — `paths = subagents.get_paths(self, "tools", name + ".py")`, then `extract_tools.load_classes_from_file(path, Tool)` for each path; `name = "../uploads/azpoc4"` → `usr/tools/../uploads/azpoc4.py`.
 
-![agent.py 1576-1609 — get_tool: subagents.get_paths(self, "tools", name + ".py") → load_classes_from_file](https://github.com/chunliunai/picx-images-hosting/raw/master/screenshot-2026-12-19-az-f1-get-tool.png)
+![agent.py 1576-1609 — get_tool: subagents.get_paths(self, "tools", name + ".py") → load_classes_from_file](https://github.com/chunliunai/picx-images-hosting/raw/master/screenshot-2026-12-19-az-get-tool.png)
 
 ```python
 def get_tool(self, name: str, method: str | None, args: dict, message: str, loop_data: LoopData | None, **kwargs):
@@ -32,7 +32,7 @@ def get_tool(self, name: str, method: str | None, args: dict, message: str, loop
 
 **Directory sources:** `helpers/subagents.py:415-437` `get_paths` — the `include_user` block appends `files.get_abs_path(USER_DIR, *subpaths)` (i.e. `usr/tools/<name>.py`); the `default_root` block is `tools/<name>.py`. Both are plain string joins with no realpath / containment check.
 
-![helpers/subagents.py 415-437 — include_user: files.get_abs_path(USER_DIR, *subpaths) → paths.append](https://github.com/chunliunai/picx-images-hosting/raw/master/screenshot-2026-12-19-az-f1-get-paths.png)
+![helpers/subagents.py 415-437 — include_user: files.get_abs_path(USER_DIR, *subpaths) → paths.append](https://github.com/chunliunai/picx-images-hosting/raw/master/screenshot-2026-12-19-az-get-paths.png)
 
 **Execution:** `helpers/modules.py:12-24` `import_module` → `spec.loader.exec_module(module)`; `load_classes_from_file` calls `import_module` before looking for a subclass, so the module-level code executes immediately.
 
@@ -40,9 +40,9 @@ def get_tool(self, name: str, method: str | None, args: dict, message: str, loop
 
 **Result returned to the frontend:** `agent.py:1499-1515` — once `get_tool` returns the `Tool` subclass loaded from `usr/uploads/azpoc4.py`, `process_tools` calls `response = await tool.execute(**tool_args)`, then `tool.after_execution(response)`, and `if response.break_loop: return response.message`. `helpers/tool.py:70-75` (`after_execution`) writes `response.message` into `agent.hist_add_tool_result(...)` and updates the tool log (`self.log.update(content=text)`), so the command output is rendered in the frontend `Step Details` view of the tool call.
 
-![agent.py 1499-1515 — response = await tool.execute(**tool_args) → tool.after_execution(response) → break_loop return response.message](https://github.com/chunliunai/picx-images-hosting/raw/master/screenshot-2026-12-19-az-f1-execute-result.png)
+![agent.py 1499-1515 — response = await tool.execute(**tool_args) → tool.after_execution(response) → break_loop return response.message](https://github.com/chunliunai/picx-images-hosting/raw/master/screenshot-2026-12-19-az-execute-result.png)
 
-![helpers/tool.py 70-75 — after_execution: hist_add_tool_result + log.update(content=text)](https://github.com/chunliunai/picx-images-hosting/raw/master/screenshot-2026-12-19-az-f1-tool-after-execution.png)
+![helpers/tool.py 70-75 — after_execution: hist_add_tool_result + log.update(content=text)](https://github.com/chunliunai/picx-images-hosting/raw/master/screenshot-2026-12-19-az-tool-after-execution.png)
 
 **Policy hook runs after the import:** `agent.py:1485-1498` — `tool.before_execution` / `tool_execute_before` run only after `get_tool` returns, so even if the restricted profile blocks a tool, the import and code execution have already happened.
 
@@ -83,7 +83,7 @@ class AzRceTool(Tool):
 
 Response (Windows local dev): HTTP 500 `PermissionError` (`write_stream_atomic` raises after the file is written, when it does `os.open(dir)+fsync`); **the file is written to `usr/uploads/azpoc4.py`**; on Linux/Docker it returns HTTP 200 `{"filenames":["azpoc4.py"],"files":[...]}`.
 
-![upload data packet — POST /api/upload uploads azpoc4.py to usr/uploads](https://github.com/chunliunai/picx-images-hosting/raw/master/screenshot-2026-12-19-az-f1-upload-echo.png)
+![upload data packet — POST /api/upload uploads azpoc4.py to usr/uploads](https://github.com/chunliunai/picx-images-hosting/raw/master/screenshot-2026-12-19-az-upload-echo.png)
 
 ### data packet (send a message so the model emits a `../` tool_name)
 
@@ -101,7 +101,7 @@ Content-Type: application/json
 
 Response HTTP 200: `{"message":"Message received.","context":"<ctxid>"}`
 
-![message data packet — POST /api/message_async (traversal tool_name prompt) → 200 Message received; chat log shows tool result RCE_OK + usr/.env](https://github.com/chunliunai/picx-images-hosting/raw/master/screenshot-2026-12-19-az-f1-p2-message.png)
+![message data packet — POST /api/message_async (traversal tool_name prompt) → 200 Message received; chat log shows tool result RCE_OK + usr/.env](https://github.com/chunliunai/picx-images-hosting/raw/master/screenshot-2026-12-19-az-p2-message.png)
 
 Model reply (chat log):
 
@@ -126,7 +126,7 @@ POST /message_async → Message.communicate → Agent processing
   → frontend renders the output in the tool call's Step Details
 ```
 
-![frontend — Step Details of tool call '../uploads/azpoc4': Content shows the RCE output (RCE_OK + usr/.env, key masked as sk-****)](https://github.com/chunliunai/picx-images-hosting/raw/master/screenshot-2026-12-19-az-f1-frontend-detail.png)
+![frontend — Step Details of tool call '../uploads/azpoc4': Content shows the RCE output (RCE_OK + usr/.env, key masked as sk-****)](https://github.com/chunliunai/picx-images-hosting/raw/master/screenshot-2026-12-19-az-frontend-detail.png)
 
 ### Result (RCE output returned directly in the frontend)
 

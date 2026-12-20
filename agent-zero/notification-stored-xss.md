@@ -12,21 +12,21 @@ Agent Zero's WebUI notification toast renders `message` with `x-html` (`notifica
 
 **1. No filtering on write:** `api/notification_create.py:13-55` takes `input["message"]` (and `title`/`detail`) and passes them to `NotificationManager.send_notification()` without any escaping or sanitization; `helpers/notification.py:49-62` `output()` returns `message` as-is.
 
-![api/notification_create.py 11-32 — message = input.get("message", "") used directly](https://github.com/chunliunai/picx-images-hosting/raw/master/screenshot-2026-12-19-az-f7-create-api.png)
+![api/notification_create.py 11-32 — message = input.get("message", "") used directly](https://github.com/chunliunai/picx-images-hosting/raw/master/screenshot-2026-12-19-az-create-api.png)
 
-![helpers/notification.py 49-62 — output() returns message as-is](https://github.com/chunliunai/picx-images-hosting/raw/master/screenshot-2026-12-19-az-f7-output.png)
+![helpers/notification.py 49-62 — output() returns message as-is](https://github.com/chunliunai/picx-images-hosting/raw/master/screenshot-2026-12-19-az-output.png)
 
 The other two write sources also pass raw `message`:
 - `plugins/_notify_user/tools/notify_user.py:16-44` — `message = self.args.get("message", "")` is passed directly to `add_notification(...)`;
 - `plugins/_telegram_integration/helpers/handler.py:236-246` — puts the Telegram user message `preview` into `message` (e.g. `From @user: <preview>`).
 
-![plugins/_notify_user/tools/notify_user.py 16-44 — message stored without escaping](https://github.com/chunliunai/picx-images-hosting/raw/master/screenshot-2026-12-19-az-f7-notify-tool.png)
+![plugins/_notify_user/tools/notify_user.py 16-44 — message stored without escaping](https://github.com/chunliunai/picx-images-hosting/raw/master/screenshot-2026-12-19-az-notify-tool.png)
 
 **2. Delivery:** the WebUI polls `/api/poll` and receives the state snapshot whose `notifications` contain `message` raw; `notification-store.js` `updateFromPoll()` adds unread notifications to `toastStack`.
 
 **3. Rendered as HTML:** `webui/components/notifications/notification-toast-stack.html:38-39` uses `x-html="toast.message"`; `notification-modal.html:43` uses `x-html="notification.message"`. Alpine's `x-html` is `innerHTML` — `<script>` does not execute, but `<img src=x onerror=...>` does.
 
-![webui/components/notifications/notification-toast-stack.html 32-41 — x-html="toast.message"](https://github.com/chunliunai/picx-images-hosting/raw/master/screenshot-2026-12-19-az-f7-toast-html.png)
+![webui/components/notifications/notification-toast-stack.html 32-41 — x-html="toast.message"](https://github.com/chunliunai/picx-images-hosting/raw/master/screenshot-2026-12-19-az-toast-html.png)
 
 **4. Auth / CSRF:** with no login configured, `requires_auth` passes directly (`helpers/api.py:175-183`); CSRF is not a barrier — `/api/csrf_token` returns a token + session unauthenticated, and normal WebUI usage auto-attaches `X-CSRF-Token`/cookie.
 
@@ -56,13 +56,13 @@ Response HTTP 200:
  "message": "Notification created successfully"}
 ```
 
-![POST /api/notification_create data packet — message stored raw and returned in the response](https://github.com/chunliunai/picx-images-hosting/raw/master/screenshot-2026-12-19-az-f7-p1-create.png)
+![POST /api/notification_create data packet — message stored raw and returned in the response](https://github.com/chunliunai/picx-images-hosting/raw/master/screenshot-2026-12-19-az-p1-create.png)
 
 After the notification is created, the next `/api/poll` from the browser pops the toast `notify xss alert`; the toast renders `<img src=x onerror=...>` via `x-html` and the `onerror` script runs:
 
-![browser toast rendering message via x-html — bottom-left NOTIFY_XSS_OK marker injected by onerror, bottom-right notification toast](https://github.com/chunliunai/picx-images-hosting/raw/master/screenshot-2026-12-19-az-f7-notify-xss.png)
+![browser toast rendering message via x-html — bottom-left NOTIFY_XSS_OK marker injected by onerror, bottom-right notification toast](https://github.com/chunliunai/picx-images-hosting/raw/master/screenshot-2026-12-19-az-notify-xss.png)
 
-![XSS popup — native alert: NOTIFY_XSS_OK - stored XSS via notification x-html (page title also becomes NOTIFY_XSS_OK)](https://github.com/chunliunai/picx-images-hosting/raw/master/screenshot-2026-12-19-az-f7-alert.png)
+![XSS popup — native alert: NOTIFY_XSS_OK - stored XSS via notification x-html (page title also becomes NOTIFY_XSS_OK)](https://github.com/chunliunai/picx-images-hosting/raw/master/screenshot-2026-12-19-az-alert.png)
 
 ### Result
 

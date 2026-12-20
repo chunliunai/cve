@@ -12,13 +12,13 @@ RAGFlow's model provider requests all use the strict SSRF client returned by `Ge
 
 **1. Shared strict SSRF client:** `internal/common/http.go:103-124` `GetSSRFHTTPClient()` returns `newSSRFHTTPClient()` (`sync.OnceValue`); the client is shared by 55 model drivers (e.g. `internal/entity/models/anthropic.go:44-46` and `openai.go:51-53` set `httpClient: common.GetSSRFHTTPClient()`), and the provider `base_url` is configurable by the tenant user.
 
-![internal/common/http.go 90-124 — GetSSRFHTTPClient / newSSRFHTTPClient](https://github.com/chunliunai/picx-images-hosting/raw/master/screenshot-2026-12-20-ragflow-f2-client.png)
+![internal/common/http.go 90-124 — GetSSRFHTTPClient / newSSRFHTTPClient](https://github.com/chunliunai/picx-images-hosting/raw/master/screenshot-2026-12-20-ragflow-client.png)
 
-![internal/entity/models/anthropic.go 41-49 — AnthropicModel uses common.GetSSRFHTTPClient()](https://github.com/chunliunai/picx-images-hosting/raw/master/screenshot-2026-12-20-ragflow-f2-provider.png)
+![internal/entity/models/anthropic.go 41-49 — AnthropicModel uses common.GetSSRFHTTPClient()](https://github.com/chunliunai/picx-images-hosting/raw/master/screenshot-2026-12-20-ragflow-provider.png)
 
 **2. Validation and connection are not pinned to the same IP:** `internal/common/http.go:418-430` `strictSSRFTransport.RoundTrip()` first calls `AssertURLSafe(req.URL.String())` for one DNS resolution and validation (`LookupHost` → requires a public IP), then directly `return t.base.RoundTrip(req)`; `base` is a `Clone()` of `http.DefaultTransport` (`internal/common/http.go:107-124`), which resolves the hostname again when establishing the connection, without pinning the validated IP.
 
-![internal/common/http.go 418-430 — strictSSRFTransport.RoundTrip: AssertURLSafe then t.base.RoundTrip](https://github.com/chunliunai/picx-images-hosting/raw/master/screenshot-2026-12-20-ragflow-f2-roundtrip.png)
+![internal/common/http.go 418-430 — strictSSRFTransport.RoundTrip: AssertURLSafe then t.base.RoundTrip](https://github.com/chunliunai/picx-images-hosting/raw/master/screenshot-2026-12-20-ragflow-roundtrip.png)
 
 **3. Comparison within the project:** paths such as `connectorRequest` and file upload/download pin the IP after validation; `strictSSRFTransport` does not, which is a gap in the shared client (all model providers using this client are affected).
 
@@ -49,6 +49,6 @@ Internal target: 127.0.0.1:18081 -> text/plain RAGFLOW_F2_INTERNAL_SECRET_OK
     status=200 content_type=text/plain body=RAGFLOW_F2_INTERNAL_SECRET_OK
 ```
 
-![RAGFlow DNS rebinding — direct 127.0.0.1 blocked by AssertURLSafe; DNS #1 93.184.216.34 -> #2 127.0.0.1; GetSSRFHTTPClient POST returned internal secret](https://github.com/chunliunai/picx-images-hosting/raw/master/screenshot-2026-12-20-ragflow-f2-rebind.png)
+![RAGFlow DNS rebinding — direct 127.0.0.1 blocked by AssertURLSafe; DNS #1 93.184.216.34 -> #2 127.0.0.1; GetSSRFHTTPClient POST returned internal secret](https://github.com/chunliunai/picx-images-hosting/raw/master/screenshot-2026-12-20-ragflow-rebind.png)
 
 The reproduction uses the unmodified `internal/common` package (a Go harness calls `GetSSRFHTTPClient()` directly). A direct request to the internal URL is blocked by `AssertURLSafe`; after the rebinding domain's second resolution returns `127.0.0.1`, the shared SSRF client actually connects to the internal service at `127.0.0.1:18081` and retrieves `RAGFLOW_F2_INTERNAL_SECRET_OK`.

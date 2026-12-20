@@ -12,17 +12,17 @@ When `document_query` fetches an http(s) document, Agent Zero's `validate_public
 
 **1. Entry point:** `plugins/_document_query/tools/document_query.py:13-64` calls `DocumentQueryHelper.document_get_content(uri)` → `plugins/_document_query/helpers/fetch.py:124-149` `_fetch_http()` calls `fetch_public_http_resource(uri, ...)`.
 
-![plugins/_document_query/helpers/fetch.py 124-149 — _fetch_http calls fetch_public_http_resource](https://github.com/chunliunai/picx-images-hosting/raw/master/screenshot-2026-12-19-az-f11-dq-fetch.png)
+![plugins/_document_query/helpers/fetch.py 124-149 — _fetch_http calls fetch_public_http_resource](https://github.com/chunliunai/picx-images-hosting/raw/master/screenshot-2026-12-19-az-dq-fetch.png)
 
 **2. First resolution (validation):** `helpers/network.py:45-73` `resolve_host_ips()` resolves the hostname via `socket.getaddrinfo`; `helpers/network.py:75-96` `validate_public_http_url()` requires every resolved IP to satisfy `ip.is_global` (line 90).
 
-![helpers/network.py 45-56 — resolve_host_ips: socket.getaddrinfo](https://github.com/chunliunai/picx-images-hosting/raw/master/screenshot-2026-12-19-az-f11-resolve.png)
+![helpers/network.py 45-56 — resolve_host_ips: socket.getaddrinfo](https://github.com/chunliunai/picx-images-hosting/raw/master/screenshot-2026-12-19-az-dq-resolve.png)
 
-![helpers/network.py 75-94 — validate_public_http_url: all IPs must be is_global](https://github.com/chunliunai/picx-images-hosting/raw/master/screenshot-2026-12-19-az-f11-validate.png)
+![helpers/network.py 75-94 — validate_public_http_url: all IPs must be is_global](https://github.com/chunliunai/picx-images-hosting/raw/master/screenshot-2026-12-19-az-validate.png)
 
 **3. Second resolution (connection):** `helpers/network.py:99-115` `fetch_public_http_resource()` calls `validate_public_http_url(current_url)`, then immediately executes `session.get(current_url, ...)`; `requests`/`urllib3` resolves the hostname again when establishing the connection, so the second DNS answer can return an internal IP. Every redirect hop has the same race window.
 
-![helpers/network.py 99-117 — validate_public_http_url(current_url) then session.get(current_url) resolves again](https://github.com/chunliunai/picx-images-hosting/raw/master/screenshot-2026-12-19-az-f11-fetch.png)
+![helpers/network.py 99-117 — validate_public_http_url(current_url) then session.get(current_url) resolves again](https://github.com/chunliunai/picx-images-hosting/raw/master/screenshot-2026-12-19-az-fetch.png)
 
 **4. Validation and connection are not pinned:** the validation only checks the IPs from the first resolution and does not pin the result to the subsequent connection, so a DNS answer change between the two resolutions bypasses the check.
 
@@ -53,4 +53,4 @@ agent: {"thoughts": ["testing"], "headline": "testing", "tool_name": "document_q
 document_query | Reading: secret | F11_INTERNAL_SECRET_OK
 ```
 
-![local DNS rebinding SSRF proof — direct 127.0.0.1 URL blocked; DNS #1 93.184.216.34 -> #2 127.0.0.1; local Agent Zero document_query returned internal secret](https://github.com/chunliunai/picx-images-hosting/raw/master/screenshot-2026-12-20-az-f11-local-ssrf.png)
+![local DNS rebinding SSRF proof — direct 127.0.0.1 URL blocked; DNS #1 93.184.216.34 -> #2 127.0.0.1; local Agent Zero document_query returned internal secret](https://github.com/chunliunai/picx-images-hosting/raw/master/screenshot-2026-12-20-az-local-ssrf.png)
