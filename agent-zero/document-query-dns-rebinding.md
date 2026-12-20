@@ -53,4 +53,4 @@ agent: {"thoughts": ["testing"], "headline": "testing", "tool_name": "document_q
 document_query | Reading: secret | F11_INTERNAL_SECRET_OK
 ```
 
-![F11 local SSRF proof — direct 127.0.0.1 URL blocked; DNS #1 93.184.216.34 -> #2 127.0.0.1; local Agent Zero document_query returned internal secret](https://github.com/chunliunai/picx-images-hosting/raw/master/screenshot-2026-12-20-az-f11-local-ssrf.png)
+![local DNS rebinding SSRF proof — direct 127.0.0.1 URL blocked; DNS #1 93.184.216.34 -> #2 127.0.0.1; local Agent Zero document_query returned internal secret](https://github.com/chunliunai/picx-images-hosting/raw/master/screenshot-2026-12-20-az-f11-local-ssrf.png)
