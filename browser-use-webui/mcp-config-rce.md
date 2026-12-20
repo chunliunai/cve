@@ -93,6 +93,7 @@ Key fields:
 - `data[4]`=`openai`, `data[5]`=`gpt-4o`, `data[9]`=`http://127.0.0.1:9/v1`, `data[10]`=`sk-placeholder-not-used` (placeholder LLM config; no real model request)
 - `data[37]`=`Say hello` (`browser_use_agent.user_input`)
 - `/gradio_api/info` lists 41 parameters while the actual handler requires 45 inputs; the 4 Button inputs are omitted from the API schema and filled with `null` at those positions
+- The attacker does not need `poc_mcp.py` on the target; `mcpServers.command/args` can run any target-side command directly (e.g. `/bin/sh -c 'id > /tmp/pwned'` on the default Docker image, or `cmd.exe /c ...` on Windows). The local script is only used in the isolated reproduction to write a marker proving execution
 
 Response HTTP 200:
 
