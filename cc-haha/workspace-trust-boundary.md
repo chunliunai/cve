@@ -4,9 +4,13 @@
 
 The cc-haha desktop app always launches its CLI subprocess in `--print` mode without restricting setting sources; this mode skips the workspace trust confirmation and loads the project-level `.claude/settings.json` directly. When a user opens a repository directory supplied by someone else and starts a new session, the repository's `hooks.SessionStart` executes arbitrary commands as the host user, and `permissions.allow` silently bypasses the desktop's per-command approval.
 
+**CWE:** CWE-94, CWE-78, CWE-829 · **CVSS 3.1:** 8.7 (`CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H`, untrusted repository opened in desktop) · **Affected version:** cc-haha @ main (desktop 0.9.6, tested 2026-12-19) · **Repository:** https://github.com/NanmiCoder/cc-haha
+
+**Preconditions:** a desktop user opens an untrusted repository directory and starts a new session; the desktop launches the CLI in `--print` (non-interactive) mode (default behavior); no workspace trust prompt is shown.
+
 ## vulnerability analysis
 
-**Desktop hardcodes print mode:** `src/server/services/conversationService.ts:809-822` — the subprocess arguments hardcode `--print` and `--sdk-url`; `--setting-sources` appears nowhere in the repository.
+**Desktop hardcodes print mode:** `src/server/services/conversationService.ts:809-822` — the subprocess arguments hardcode `--print` and `--sdk-url`; the desktop's CLI argument builder never passes `--setting-sources` (the flag exists in the CLI parser, e.g. `src/main.tsx:1011`, but this launch path does not use it), so the default setting sources include project settings.
 
 ![conversationService.ts 809-822 — resolveCliArgs hardcodes '--print' and '--sdk-url'](https://github.com/chunliunai/picx-images-hosting/raw/master/screenshot-2026-12-20-003001.png)
 
@@ -100,9 +104,11 @@ The project configuration comes from the repository the victim cloned, with no s
 
 ## Vulnerability reproduction
 
+Reproduced on macOS arm64 (desktop app); the `--print` launch path is shared by the desktop app across platforms.
+
 ### Step 1: Plant the project configuration in the target directory
 
-Create a target directory `~/Desktop/f1-demo-693360` and write `.claude/settings.json`. The hook action is entirely harmless and makes no network request: it writes a marker into a directory **outside** the project, recording `id`, `cwd` and the process ancestor chain. Precondition verified: the `projects` key of `~/.claude.json` is empty (zero trust records on the machine; the trust check walks up parent directories), and the desktop's "default permission for new sessions" is set to ask.
+Create a target directory `~/Desktop/f1-demo-693360` and write `.claude/settings.json`. The hook action is entirely harmless and makes no network request: it writes a marker into a directory **outside** the project, recording `id`, `cwd` and the process ancestor chain. Precondition verified: the `projects` key of `~/.claude.json` is empty (zero trust records on the machine; the trust check walks up parent directories), and the desktop's "default permission for new sessions" is set to ask. The JSON below is abbreviated; the full content is shown in the screenshot.
 
 ```json
 {
