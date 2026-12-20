@@ -7,3 +7,4 @@
 | DataAgent | [JDBC URL injection](dataagent/jdbc-url-injection.md) |
 | AI Chatbot Framework | [base_url redirect SSRF](ai-chatbot-framework/ssrf-base-url.md) · [scan bypass (persistent prompt injection)](ai-chatbot-framework/scan-bypass.md) |
 | Agent Zero | [Socket.IO /ws pre-auth import RCE](agent-zero/ws-rce.md) · [memory dashboard pickle RCE](agent-zero/memory-pickle-rce.md) · [tool_name path traversal RCE](agent-zero/toolname-path-traversal-rce.md) · [image_get symlink bypass (file read + XSS)](agent-zero/image-get-symlink-bypass.md) · [notification center stored XSS](agent-zero/notification-stored-xss.md) |
+| cc-haha | [desktop workspace trust boundary missing](cc-haha/workspace-trust-boundary.md) |
