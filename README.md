@@ -11,3 +11,4 @@
 | cc-haha | [desktop workspace trust boundary missing](cc-haha/workspace-trust-boundary.md) |
 | Trae Agent | [workspace config auto-loading causes MCP stdio host command execution](trae-agent/workspace-config-mcp-rce.md) |
 | BrowserUse WebUI | [hidden MCP config leads to unauthenticated command execution](browser-use-webui/mcp-config-rce.md) · [Deep Research arbitrary file read/write](browser-use-webui/deep-research-file-rw.md) |
+| Goose | [project plugin auto-enable leads to host command execution in untrusted repositories](goose/project-plugin-auto-enable-rce.md) |
