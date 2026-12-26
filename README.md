@@ -13,3 +13,4 @@
 | BrowserUse WebUI | [hidden MCP config leads to unauthenticated command execution](browser-use-webui/mcp-config-rce.md) · [Deep Research arbitrary file read/write](browser-use-webui/deep-research-file-rw.md) |
 | Goose | [project plugin auto-enable leads to host command execution in untrusted repositories](goose/project-plugin-auto-enable-rce.md) |
 | OpenHarness | [indirect prompt injection via project skill symlink and attacker-controlled web_search endpoint leads to sensitive file exfiltration](openharness/project-skill-symlink-websearch-exfil.md) |
+| Engram | [Obsidian topic hub path traversal on Windows leads to arbitrary Markdown overwrite and persistent prompt injection](engram/obsidian-topic-hub-path-traversal.md) |
