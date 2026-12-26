@@ -14,3 +14,4 @@
 | Goose | [project plugin auto-enable leads to host command execution in untrusted repositories](goose/project-plugin-auto-enable-rce.md) |
 | OpenHarness | [indirect prompt injection via project skill symlink and attacker-controlled web_search endpoint leads to sensitive file exfiltration](openharness/project-skill-symlink-websearch-exfil.md) |
 | Engram | [Obsidian topic hub path traversal on Windows leads to arbitrary Markdown overwrite and persistent prompt injection](engram/obsidian-topic-hub-path-traversal.md) |
+| Omnigent | [uploaded Agent Bundle uses `os_env.sandbox.env_passthrough` to read Runner host environment variables](omnigent/uploaded-bundle-env-passthrough-runner-env.md) |
