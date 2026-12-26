@@ -12,3 +12,4 @@
 | Trae Agent | [workspace config auto-loading causes MCP stdio host command execution](trae-agent/workspace-config-mcp-rce.md) · [Docker tool-name normalization mismatch leads to host escape RCE](trae-agent/docker-tool-name-normalization-escape-rce.md) · [Docker mode `.git/config` `diff.external` injection leads to host command execution](trae-agent/docker-git-external-diff-host-escape.md) |
 | BrowserUse WebUI | [hidden MCP config leads to unauthenticated command execution](browser-use-webui/mcp-config-rce.md) · [Deep Research arbitrary file read/write](browser-use-webui/deep-research-file-rw.md) |
 | Goose | [project plugin auto-enable leads to host command execution in untrusted repositories](goose/project-plugin-auto-enable-rce.md) |
+| OpenHarness | [indirect prompt injection via project skill symlink and attacker-controlled web_search endpoint leads to sensitive file exfiltration](openharness/project-skill-symlink-websearch-exfil.md) |
