@@ -6,7 +6,7 @@
 | StaffDeck | [probe RCE](staffdeck/probe-rce.md) · [probe SSRF + env secret](staffdeck/probe-ssrf-secret.md) |
 | DataAgent | [JDBC URL injection](dataagent/jdbc-url-injection.md) |
 | AI Chatbot Framework | [base_url redirect SSRF](ai-chatbot-framework/ssrf-base-url.md) · [scan bypass (persistent prompt injection)](ai-chatbot-framework/scan-bypass.md) |
-| RAGFlow | [shared strict SSRF client DNS rebinding bypass](ragflow/dns-rebinding-ssrf.md) |
+| RAGFlow | [shared strict SSRF client DNS rebinding bypass](ragflow/dns-rebinding-ssrf.md) · [ScoredSwitch base_url validation bypass leads to server-side SSRF](ragflow/scored-switch-base-url-ssrf.md) |
 | Agent Zero | [Socket.IO /ws pre-auth import RCE](agent-zero/ws-rce.md) · [memory dashboard pickle RCE](agent-zero/memory-pickle-rce.md) · [tool_name path traversal RCE](agent-zero/toolname-path-traversal-rce.md) · [image_get symlink bypass (file read + XSS)](agent-zero/image-get-symlink-bypass.md) · [notification center stored XSS](agent-zero/notification-stored-xss.md) · [document_query DNS rebinding SSRF](agent-zero/document-query-dns-rebinding.md) |
 | cc-haha | [desktop workspace trust boundary missing](cc-haha/workspace-trust-boundary.md) |
 | Trae Agent | [workspace config auto-loading causes MCP stdio host command execution](trae-agent/workspace-config-mcp-rce.md) · [Docker tool-name normalization mismatch leads to host escape RCE](trae-agent/docker-tool-name-normalization-escape-rce.md) · [Docker mode `.git/config` `diff.external` injection leads to host command execution](trae-agent/docker-git-external-diff-host-escape.md) |
