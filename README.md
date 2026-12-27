@@ -14,4 +14,5 @@
 | Goose | [project plugin auto-enable leads to host command execution in untrusted repositories](goose/project-plugin-auto-enable-rce.md) · [Summon auto-discovers project recipe and executes host commands via delegate](goose/summon-recipe-delegate-rce.md) |
 | OpenHarness | [indirect prompt injection via project skill symlink and attacker-controlled web_search endpoint leads to sensitive file exfiltration](openharness/project-skill-symlink-websearch-exfil.md) · [DNS rebinding TOCTOU SSRF in web_fetch / web_search](openharness/dns-rebinding-web-fetch-web-search-ssrf.md) |
 | Engram | [Obsidian topic hub path traversal on Windows leads to arbitrary Markdown overwrite and persistent prompt injection](engram/obsidian-topic-hub-path-traversal.md) |
+| Flue | [dev server `flue-markdown:` virtual module arbitrary file read](flue/vite-flue-markdown-arbitrary-file-read.md) |
 | Omnigent | [uploaded Agent Bundle uses `os_env.sandbox.env_passthrough` to read Runner host environment variables](omnigent/uploaded-bundle-env-passthrough-runner-env.md) |
